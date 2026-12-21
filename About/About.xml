@@ -1,8 +1,8 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
 <ModMetaData>
-    <name>Better Workbench Management</name>
-    <packageId>falconne.BWM</packageId>
-    <author>Falconne</author>
+    <name>Better Workbench Management - Continued</name>
+    <packageId>MemeGoddess.BWM</packageId>
+    <author>MemeGoddess</author>
     <description>* Improves the 'Do until you have X' job target by letting you set quality, hitpoint and material limits for counted items, as well as options to ignore corpse worn apparel and count equipped clothes.
 
 * Copy and paste bills within and between workshops, optionally linking bills to mirror changes between them.
@@ -21,6 +21,7 @@
         <li>1.4</li>
         <li>1.5</li>
         <li>1.6</li>
+        <li>1.7</li>
     </supportedVersions>
 
     <modDependencies>
@@ -35,5 +36,4 @@
         <li>Ludeon.RimWorld</li>
         <li>brrainz.harmony</li>
     </loadAfter>
-    <modVersion IgnoreIfNoMatchingField="True">Set by PostBuild (same as .csproj VersionPrefix)</modVersion>
 </ModMetaData>

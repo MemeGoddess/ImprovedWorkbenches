@@ -6,15 +6,13 @@
     <PlatformTarget>x64</PlatformTarget>
     <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
     <Optimize>True</Optimize>
-    <!-- Modify [RootNamespace], [AssemblyName] to your mod name -->
     <RootNamespace>ImprovedWorkbenches</RootNamespace>
     <AssemblyName>ImprovedWorkbenches</AssemblyName>
-    <!-- Modify [VersionPrefix] to your mod Version-->
-    <VersionPrefix>1.6.1.3</VersionPrefix>
     <!-- Do not generate pdb file on standard configuration -->
-    <DebugType>none</DebugType>
+    <DebugType>embedded</DebugType>
     <DebugSymbols>false</DebugSymbols>
     <OutputPath>../../$(Version)/Assemblies</OutputPath>
+    <GenerateDependencyFile>false</GenerateDependencyFile>
   </PropertyGroup>
   <PropertyGroup Condition=" '$(Configuration)' == 'Debug' ">
     <!-- Possible to compile spezific code only on configuration debug `#if DEBUG` and `#endif`  -->
@@ -26,9 +24,7 @@
   </PropertyGroup>
   <ItemGroup>
     <!-- Include all dlls in the lib folder -->
-    <Reference Include="..\..\lib\*.dll">
-      <Private>False</Private>
-    </Reference>
+    <PackageReference Include="Lib.Harmony.Ref" Version="2.4.3" />
     <PackageReference Include="Krafs.Rimworld.Ref" Version="$(Version).*-*" />
   </ItemGroup>
 </Project>

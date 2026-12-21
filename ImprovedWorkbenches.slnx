@@ -1,0 +1,5 @@
+<Solution>
+  <Project Path="DevTools/DevTools/DevTools.csproj" />
+  <Project Path="ImprovedWorkbenches.Tests/ImprovedWorkbenches.Tests.csproj" />
+  <Project Path="Source\ImprovedWorkbenches\ImprovedWorkbenches.csproj" />
+</Solution>
