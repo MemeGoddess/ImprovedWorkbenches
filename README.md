@@ -45,8 +45,6 @@ More info: https://rimworldwiki.com/wiki/Installing_mods
 
 # Building from source
 
-The C# project and solution are under `Source/`. Build the solution with the .NET SDK, or open `Source/ImprovedWorkbenches.slnx` in Visual Studio. The project keeps its `net472` target framework and references local game/dependency assemblies from `lib/` when present.
-
-Build with `dotnet build Source/ImprovedWorkbenches.slnx`. The assembly is written directly into the selected RimWorld version's `Assemblies/` directory. Mod content (`About/`, `Languages/`, `Patches/`, `Textures/`, and historical version folders) stays at the repository root so the repository itself can be used as the mod directory.
+The C# project and solution are under `Source/`. The project targets `net10.0` for RimWorld 1.7 and uses the RimWorld reference package, with Harmony available from the local `lib/` directory. Build with `dotnet build Source/ImprovedWorkbenches.slnx` or open that solution in Visual Studio. The assembly is written directly into the selected RimWorld version's `Assemblies/` directory. Mod content (`About/`, `Languages/`, `Patches/`, `Textures/`, and historical version folders) stays at the repository root so the repository itself can be used as the mod directory.
 
 If the game or third-party dependency assemblies are not available in your environment, provide them in the project’s expected local dependency location before building.
