@@ -6,6 +6,7 @@
     <Nullable>enable</Nullable>
     <OutputPath>../$(Version)/Assemblies</OutputPath>
     <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+    <GenerateDependencyFile>false</GenerateDependencyFile>
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="../Source/ImprovedWorkbenches/ImprovedWorkbenches.csproj" />

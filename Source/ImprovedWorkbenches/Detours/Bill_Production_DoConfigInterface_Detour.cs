@@ -21,23 +21,25 @@ namespace ImprovedWorkbenches
 
         public static void Postfix(Bill_Production __instance, Rect baseRect, Color baseColor)
         {
-            var storeModeImage = Resources.BestStockpile;
-            var nextStoreMode = BillStoreModeDefOf.DropOnFloor;
-            var tip = "IW.ClickToDropTip".Translate();
-            if (__instance.GetStoreMode() == BillStoreModeDefOf.DropOnFloor)
+            var storeMode = __instance.GetStoreMode();
+            var storeModeImage = storeMode.defName switch
             {
-                storeModeImage = Resources.DropOnFloor;
-                nextStoreMode = BillStoreModeDefOf.BestStockpile;
-                tip = "IW.ClickToTakeToStockpileTip".Translate();
-            }
-
+                "DropOnFloor" => Resources.DropOnFloor,
+                "BestStockpile" => Resources.BestStockpile,
+                "PUAH_StashToInventoryOption" => Resources.StashToInventory,
+                _ => Texture2D.whiteTexture
+            };
+            
             var extendedBillDataStorage = Main.Instance.GetExtendedBillDataStorage();
             var storeModeRect = new Rect(baseRect.xMax - 110f, baseRect.y, 24f, 24f);
             if (Widgets.ButtonImage(storeModeRect, storeModeImage, baseColor))
             {
-                __instance.SetStoreMode(nextStoreMode);
+                var defs = Resources.BillStoreDefs;
+                var index = defs.IndexOf(storeMode);
+                index = (index + 1) % defs.Count;
+                __instance.SetStoreMode(defs[index]);
             }
-            TooltipHandler.TipRegion(storeModeRect, tip);
+            TooltipHandler.TipRegion(storeModeRect, storeMode.LabelCap);
 
             var nextButtonX = storeModeRect.xMin - 28f;
             var copyPasteHandler = Main.Instance.BillCopyPasteHandler;

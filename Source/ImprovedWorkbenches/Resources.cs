@@ -1,4 +1,7 @@
-﻿using UnityEngine;
+﻿using System.Collections.Generic;
+using System.Linq;
+using RimWorld;
+using UnityEngine;
 using Verse;
 
 namespace ImprovedWorkbenches
@@ -25,5 +28,15 @@ namespace ImprovedWorkbenches
         public static readonly Texture2D DropOnFloor = ContentFinder<Texture2D>.Get("DropOnFloor");
 
         public static readonly Texture2D BestStockpile = ContentFinder<Texture2D>.Get("BestStockpile");
+        public static readonly Texture2D StashToInventory = ContentFinder<Texture2D>.Get("StashToInventory");
+
+        public static List<BillStoreModeDef> BillStoreDefs = [];
+
+        static Resources()
+        {
+            BillStoreDefs.AddRange(DefDatabase<BillStoreModeDef>.AllDefsListForReading
+                .Where(x => x.listOrder < 20)
+                .OrderBy(x => x.listOrder));
+        }
     }
 }
