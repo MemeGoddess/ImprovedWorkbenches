@@ -99,7 +99,7 @@ namespace ImprovedWorkbenches
         }
 
 
-        private static bool CanWorkTableDoRecipeNow(Building_WorkTable workTable, RecipeDef recipe)
+        internal static bool CanWorkTableDoRecipeNow(Building_WorkTable workTable, RecipeDef recipe)
         {
             return workTable.BillStack.Count < Main.Instance.GetMaxBills() &&
                 recipe.AvailableNow &&
