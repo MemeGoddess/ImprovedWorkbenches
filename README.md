@@ -45,18 +45,8 @@ More info: https://rimworldwiki.com/wiki/Installing_mods
 
 # Building from source
 
-This project can be built with Visual Studio or Visual Studio Code
+The C# project and solution are under `Source/`. Build the solution with the .NET SDK, or open `Source/ImprovedWorkbenches.slnx` in Visual Studio. The project keeps its `net472` target framework and references local game/dependency assemblies from `lib/` when present.
 
-### Visual Studio
-- Just open the .slnx in Visual Studio
-- Change the path to the ThirdPartyDependencies (Harmony) in the ThirdPartyDependencies.ps1 file in the build folder.
-- If you are not using Steam or RimWorld is not installed in the default location (C:\Program Files (x86)\Steam\steamapps\common\RimWorld), you need to set an environment variable for the path to the RimWorld folder. 
-With PowerShell, you can do this by running the following command: [System.Environment]::SetEnvironmentVariable("path_RimWorld", "D:\Games\RimWorld", [System.EnvironmentVariableTarget]::User)
-- Change the Version `<VersionPrefix>` in the .csproj file. (The first 2 numbers indicate the RimWorld version, the third number for major mod updates, the last number for minor mod updates)
-- build the project
-- The mod will be in the `dist` directory at the root of the repo and copied to the RimWorld Mods folder.
-- Start RimWorld and select the mod in the mod list.
+Build with `dotnet build Source/ImprovedWorkbenches.slnx`. The assembly is written directly into the selected RimWorld version's `Assemblies/` directory. Mod content (`About/`, `Languages/`, `Patches/`, `Textures/`, and historical version folders) stays at the repository root so the repository itself can be used as the mod directory.
 
-### Visual Studio Code
-
-Check the [VSCodeSetup.md](.vscode/VSCodeSetup.md) file for setup instructions.
+If the game or third-party dependency assemblies are not available in your environment, provide them in the project’s expected local dependency location before building.

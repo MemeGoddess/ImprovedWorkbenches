@@ -300,5 +300,4 @@ __pycache__/
 # External .dll libraries
 /lib
 
-# PDB files
-/mod-structure/**/*.pdb
+# PDB files are ignored by the global *.pdb rule above.
