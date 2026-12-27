@@ -32,7 +32,7 @@ namespace ImprovedWorkbenches
             
             var extendedBillDataStorage = Main.Instance.GetExtendedBillDataStorage();
             var storeModeRect = new Rect(baseRect.xMax - 110f, baseRect.y, 24f, 24f);
-            if (Widgets.ButtonImage(storeModeRect, storeModeImage, baseColor))
+            if (Widgets.ButtonImageWithBG(storeModeRect, storeModeImage, storeModeRect.size))
             {
                 var defs = Resources.BillStoreDefs;
                 var index = defs.IndexOf(storeMode);
