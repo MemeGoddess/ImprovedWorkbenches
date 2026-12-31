@@ -1,16 +1,24 @@
 using System.Linq;
+using System.Reflection;
 using DevTools.Testing;
 using DevTools.Testing.Utils;
+using HarmonyLib;
 using RimWorld;
+using UnityEngine;
 using Verse;
 
 namespace ImprovedWorkbenches.Tests;
 
-// These in-game smoke tests exercise the normal bill objects and patched game paths
-// behind common player actions; the test runner does not automate mouse input.
+// These in-game smoke tests exercise normal bill objects and patched game paths;
+// UI interactions are simulated at their image-button boundary, not with mouse input.
 [TestFixture(TestType.Playing)]
 public class WorkbenchSmokeTests : IMapGeneration
 {
+    private static readonly FieldInfo ConfiguredBillField = typeof(Dialog_BillConfig).GetField("bill",
+        BindingFlags.NonPublic | BindingFlags.Instance)!;
+    private static readonly List<Texture2D> RenderedBillNavigationButtons = new();
+    private static Texture2D? ClickedBillNavigationButton;
+
     private Map map = null!;
     private Thing? previousSelection;
     private readonly List<Thing> spawnedThings = new();
@@ -166,6 +174,81 @@ public class WorkbenchSmokeTests : IMapGeneration
         }
     }
 
+    [Test]
+    public void BillDetailsNavigationRendersArrowsAndSwitchesBetweenBills()
+    {
+        (RecipeDef recipe, ThingDef tableDef) = FindSimpleMealRecipeAndTable();
+        Building_WorkTable table = SpawnWorktable(tableDef);
+        Bill_Production firstBill = (Bill_Production)recipe.MakeNewBill();
+        Bill_Production secondBill = (Bill_Production)recipe.MakeNewBill();
+        Bill_Production thirdBill = (Bill_Production)recipe.MakeNewBill();
+        table.BillStack.AddBill(firstBill);
+        table.BillStack.AddBill(secondBill);
+        table.BillStack.AddBill(thirdBill);
+        Find.Selector.Select(table);
+
+        MethodInfo buttonImage = AccessTools.Method(typeof(Widgets), "ButtonImage",
+            new[] { typeof(Rect), typeof(Texture2D), typeof(bool), typeof(string) })!;
+        MethodInfo captureButton = AccessTools.Method(typeof(WorkbenchSmokeTests),
+            nameof(CaptureBillNavigationButton))!;
+        MethodInfo tooltipRegion = AccessTools.Method(typeof(TooltipHandler), "TipRegion",
+            new[] { typeof(Rect), typeof(TipSignal) })!;
+        MethodInfo doWindowContents = AccessTools.Method(typeof(Dialog_BillConfig), "DoWindowContents")!;
+        MethodInfo drawFilters = AccessTools.Method(typeof(BillConfig_DoWindowContents_Patch), "DrawFilters")!;
+        MethodInfo drawNavigation = AccessTools.Method(typeof(BillConfig_DoWindowContents_Patch),
+            "DrawWorkTableNavigation")!;
+        using var hook = new ScopedMethodHook(buttonImage, new HarmonyMethod(captureButton));
+        using var tooltipHook = new ScopedMethodHook(tooltipRegion, new HarmonyMethod(
+            AccessTools.Method(typeof(WorkbenchSmokeTests), nameof(SkipTooltipRegistration))!));
+
+        Dialog_BillConfig dialog = new(secondBill, table.Position);
+        try
+        {
+            Find.WindowStack.Add(dialog);
+            bool patchIsInstalled = Harmony.GetPatchInfo(doWindowContents)?.Postfixes
+                .Any(patch => patch.PatchMethod == drawFilters) == true;
+            Expect.IsTrue(patchIsInstalled,
+                "The bill details postfix that adds navigation must be installed on Dialog_BillConfig.");
+            if (!patchIsInstalled)
+                return;
+
+            // Invoke the exact navigation renderer from the installed postfix. Calling the whole
+            // vanilla dialog is not possible here because it requires Unity's active OnGUI event.
+            ClickedBillNavigationButton = Resources.RightArrow;
+            RenderedBillNavigationButtons.Clear();
+            DrawNavigation(drawNavigation, dialog, secondBill);
+
+            Expect.IsTrue(RenderedBillNavigationButtons.Any(texture => ReferenceEquals(texture, Resources.LeftArrow)),
+                "A bill with a previous bill should render the left navigation arrow.");
+            Expect.IsTrue(RenderedBillNavigationButtons.Any(texture => ReferenceEquals(texture, Resources.RightArrow)),
+                "A bill with a next bill should render the right navigation arrow.");
+            Expect.AreEqual(thirdBill, GetConfiguredBill(FindWindowForBill(thirdBill)),
+                "Clicking the right arrow should open the next bill's details.");
+
+            dialog = FindWindowForBill(thirdBill);
+            ClickedBillNavigationButton = Resources.LeftArrow;
+            RenderedBillNavigationButtons.Clear();
+            DrawNavigation(drawNavigation, dialog, thirdBill);
+
+            Expect.IsTrue(RenderedBillNavigationButtons.Any(texture => ReferenceEquals(texture, Resources.LeftArrow)),
+                "A bill with a previous bill should render the left navigation arrow.");
+            Expect.IsFalse(RenderedBillNavigationButtons.Any(texture => ReferenceEquals(texture, Resources.RightArrow)),
+                "The last bill should not render a right navigation arrow.");
+            Expect.AreEqual(secondBill, GetConfiguredBill(FindWindowForBill(secondBill)),
+                "Clicking the left arrow should return to the previous bill's details.");
+        }
+        finally
+        {
+            ClickedBillNavigationButton = null;
+            RenderedBillNavigationButtons.Clear();
+            foreach (Dialog_BillConfig openDialog in Find.WindowStack.Windows.OfType<Dialog_BillConfig>().ToList())
+            {
+                if (table.BillStack.Bills.Contains(GetConfiguredBill(openDialog)))
+                    openDialog.Close(doCloseSound: false);
+            }
+        }
+    }
+
     [TearDown]
     public void TearDown()
     {
@@ -205,6 +288,29 @@ public class WorkbenchSmokeTests : IMapGeneration
         worktables.Add(table);
         return table;
     }
+
+    private static bool CaptureBillNavigationButton(ref bool __result, Texture2D tex)
+    {
+        if (!ReferenceEquals(tex, Resources.LeftArrow) && !ReferenceEquals(tex, Resources.RightArrow))
+            return true;
+
+        RenderedBillNavigationButtons.Add(tex);
+        __result = ReferenceEquals(tex, ClickedBillNavigationButton);
+        return false;
+    }
+
+    private static bool SkipTooltipRegistration() => false;
+
+    private static void DrawNavigation(MethodInfo drawNavigation, Dialog_BillConfig dialog, Bill_Production bill) =>
+        drawNavigation.Invoke(null, new object[] { dialog, bill, new Rect(0f, 0f, 800f, 664f) });
+
+    private static Dialog_BillConfig FindWindowForBill(Bill_Production bill) =>
+        Find.WindowStack.Windows.OfType<Dialog_BillConfig>()
+            .FirstOrDefault(window => ReferenceEquals(GetConfiguredBill(window), bill))
+        ?? throw new InvalidOperationException("The expected bill details window was not opened.");
+
+    private static Bill_Production GetConfiguredBill(Dialog_BillConfig dialog) =>
+        (Bill_Production)ConfiguredBillField.GetValue(dialog)!;
 
     private IntVec3 FindEmptyCell(IntVec3? awayFrom = null, ThingDef? footprint = null) => map.AllCells.First(cell =>
         cell.Standable(map) && !cell.Fogged(map) &&
